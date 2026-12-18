@@ -55,7 +55,7 @@ Every step has its own address (`#/pizza` … `#/cook/3`), so the back button wo
 recipe link opens straight on the recipe.
 
 It also keeps saved recipes, each with an optional note, and runs a dough timer that survives closing
-the tab; both open as sheets from the header. Everything is stored in the browser only, under keys
+the tab; both open as sheets from the header. Opening the plain address again starts from the last recipe's choices (a shared link always wins). Everything is stored in the browser only, under keys
 starting with `pizza:` (the other apps on jfor12.github.io share the same storage). Printing gives the
 recipe and the whole method, whichever step is on screen.
 
@@ -79,6 +79,8 @@ No build step and no dependencies: GitHub Pages serves the files as they are.
 npm test                   # run the unit tests (Node 20+)
 python3 -m http.server     # then open http://localhost:8000
 ```
+
+GitHub runs the unit tests on every pull request and push to `main` (`.github/workflows/ci.yml`).
 
 The page uses ES modules, so open it through a local server rather than
 straight from the file.

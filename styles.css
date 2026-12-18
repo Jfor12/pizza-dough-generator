@@ -335,7 +335,7 @@ textarea:focus-visible, .save input:focus-visible { outline: none; border-color:
 .journey__head { width: min(100% - 2 * var(--gutter), 46rem); }
 
 .progress ol { display: grid; grid-template-columns: repeat(6, 1fr); gap: .25rem; margin: 0; padding: 0; list-style: none; }
-.progress a { display: flex; flex-direction: column; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .2rem 0; color: var(--muted); font: 700 .75rem/1.1 var(--body); text-align: center; text-decoration: none; }
+.progress a { display: flex; flex-direction: column; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .2rem 0; color: var(--muted); font: 700 .8125rem/1.1 var(--body); text-align: center; text-decoration: none; }
 .progress__n { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border: 2px solid var(--rule-strong); border-radius: 50%; background: var(--dough); font: 600 .8125rem/1 var(--display); transition: background-color .2s, border-color .2s, color .2s; }
 .progress a.is-done { color: var(--crust-soft); }
 .progress a.is-done .progress__n { border-color: var(--basil); background: var(--basil); color: var(--dough); }
@@ -344,7 +344,7 @@ textarea:focus-visible, .save input:focus-visible { outline: none; border-color:
 .progress a:hover .progress__n { border-color: var(--tomato); }
 .progress__bar { height: 6px; margin-top: .55rem; overflow: hidden; border-radius: 999px; background: var(--dough-deep); }
 .progress__bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--basil), var(--tomato)); transition: width .35s ease; }
-@media (max-width: 26rem) { .progress__label { font-size: .6875rem; } }
+@media (max-width: 26rem) { .progress__label { font-size: .75rem; } } /* 18 Dec 2026: 12px, not 11px, on phones; «How many» may wrap */
 
 /* The order ticket: the pizza you chose, at the top of every later step. */
 .ticket {

@@ -168,6 +168,7 @@ function render({ fromUser = false } = {}) {
   if (fromUser && previous) changed(previous, r);
   const query = toQuery(s);
   if (location.search.slice(1) !== query) history.replaceState(null, '', `?${query}${location.hash}`);
+  store.set('lastRecipe', query);
 }
 
 function renderSteps() {
@@ -692,7 +693,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', syncThem
 
 document.querySelectorAll('[data-units]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.units === units)));
 const fromUrl = fromQuery(location.search);
-if (fromUrl) writeForm(fromUrl);
+// 18 Dec 2026: opening the plain address again starts from the last recipe's choices (the questions still come first);
+// a shared link always wins.
+const lastRecipe = fromUrl ? null : fromQuery(store.getRaw('lastRecipe') || '');
+if (fromUrl || lastRecipe) writeForm(fromUrl || lastRecipe);
 const savedReady = store.getRaw('readyBy');
 if (savedReady && new Date(savedReady) > new Date()) readyInput.value = savedReady; else store.remove('readyBy');
 readyInput.min = localValue(new Date());

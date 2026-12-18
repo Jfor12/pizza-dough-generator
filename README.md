@@ -45,26 +45,29 @@ flowchart LR
 - **Units.** Grams, or cups, ounces and teaspoons (flour at 125 g per cup, water
   at 237 g per cup), with grams always shown alongside.
 
-It also keeps saved recipes, each with an optional note, runs a dough timer that
-survives closing the tab (every waiting step has its own "Start timer" button), can
-keep the screen awake while you cook, gives every recipe a shareable link, and prints
-just the recipe. Everything is stored in the browser only, under keys
-starting with `pizza:` (the other apps on jfor12.github.io share the same storage).
+It works as a short journey rather than one long page: pick a pizza (each style has its own
+drawing), how many, your oven and when you want to eat, then see the recipe and cook. A progress bar
+across the top shows where you are, and an "order ticket" with the pizza you chose stays at the top.
+Hydration, room temperature and the poolish are under "Fine-tune the dough" on the recipe, so
+beginners never need them. Cook mode shows one step at a time in large text, with that step's timer
+as its main button (swipe or use Next and Back), and keeps the screen awake where the browser can.
+Every step has its own address (`#/pizza` … `#/cook/3`), so the back button works, and a shared
+recipe link opens straight on the recipe.
 
-On phones a bar at the bottom jumps between Settings, Recipe, Timer and Saved, a
-running timer floats above it, and changing a setting while the recipe is off-screen
-shows a short summary of what changed. On wide screens the settings, timer and saved
-recipes share one column that stays in view.
+It also keeps saved recipes, each with an optional note, and runs a dough timer that survives closing
+the tab; both open as sheets from the header. Everything is stored in the browser only, under keys
+starting with `pizza:` (the other apps on jfor12.github.io share the same storage). Printing gives the
+recipe and the whole method, whichever step is on screen.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `index.html` | The page, including the tips and glossary text |
+| `index.html` | The page: one section per step, the pizza drawings (an SVG sprite), the tips and glossary text |
 | `styles.css` | All styles: light and dark themes, print layout |
 | `dough.js` | The recipe maths: pure functions, no DOM |
 | `method.js` | The step-by-step method for a recipe, in either unit system |
-| `app.js` | Reads the form, renders the recipe, saving, the timer, the planner and theme |
+| `app.js` | The journey (steps, progress, cook mode), reads the form, renders the recipe, saving, the timer, the planner and theme |
 | `tests/` | Unit tests for the maths and method |
 | `fonts/` | Fredoka (headings and numbers) and Nunito (text), self-hosted (SIL Open Font License) |
 

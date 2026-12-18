@@ -41,6 +41,8 @@ const PIECE_WORD = { neapolitan: 'Each dough ball', ny: 'Each dough ball', detro
 const TIMER_NAMES = { poolish: 'Poolish', rest: 'Rest', fold: 'Stretch and fold', 'first-rise': 'First rise', 'cold-rise': 'Cold rise', proof: 'Proof', preheat: 'Preheat' };
 // Short names for the planner summary ("Mix 14:00 · Ball 16:30 · Bake 18:30").
 const PLAN_NAMES = { poolish: 'Poolish', measure: 'Mix', rise: null, proof: 'Ball', bake: 'Bake' };
+// How the schedules read on the "When" step and in the order ticket.
+const WHEN = { quick: 'Today', overnight: 'Tomorrow', long: 'In 2–3 days' };
 
 let units = store.getRaw('units') === 'imperial' ? 'imperial' : 'metric';
 let current = null;
@@ -147,20 +149,30 @@ function render({ fromUser = false } = {}) {
 
   const warning = $('#oven-warning');
   warning.hidden = !r.ovenMismatch;
-  warning.textContent = r.ovenMismatch ? `${STYLE_NAMES[s.style]} pizza needs a longer, gentler bake than a pizza oven gives. The method below explains; switch to "Home oven" for full baking steps.` : '';
+  warning.textContent = r.ovenMismatch ? `${STYLE_NAMES[s.style]} pizza needs a longer, gentler bake than a pizza oven gives. The method explains; switch to "Home oven" for full baking steps.` : '';
+  const ovenHint = $('#oven-hint');
+  ovenHint.hidden = !r.ovenMismatch;
+  ovenHint.textContent = r.ovenMismatch ? `${STYLE_NAMES[s.style]} pizza needs a longer, gentler bake than a pizza oven gives, so a home oven is the better choice.` : '';
+
+  // The order ticket at the top of every step after the first, and the row of pizzas on "How many".
+  $('#ticket-use').setAttribute('href', `#pz-${s.style}`);
+  $('#ticket-title').textContent = title(s);
+  $('#ticket-meta').textContent = [s.oven === 'home' ? 'Home oven' : 'Pizza oven', WHEN[s.time], s.poolish ? 'poolish' : null].filter(Boolean).join(' · ');
+  $('#count-row').innerHTML = Array.from({ length: s.count }, () => `<svg focusable="false"><use href="#pz-${s.style}"/></svg>`).join('');
 
   renderSteps();
   renderPresets();
   renderRecipeNote();
+  if (screen === 'cook') renderCook();
 
   if (fromUser && previous) changed(previous, r);
   const query = toQuery(s);
-  if (location.search.slice(1) !== query) history.replaceState(null, '', `?${query}`);
+  if (location.search.slice(1) !== query) history.replaceState(null, '', `?${query}${location.hash}`);
 }
 
 function renderSteps() {
   const open = new Set([...document.querySelectorAll('.why-toggle[aria-expanded="true"]')].map(b => b.dataset.step));
-  $('#steps').innerHTML = steps.map(step => `<li id="step-${step.id}"${step.note ? ' class="steps__note"' : ''}>
+  $('#steps').innerHTML = steps.map((step, n) => `<li id="step-${step.id}" data-n="${n + 1}"${step.note ? ' class="steps__note"' : ''}>
     <h4>${step.title}<span class="step__clock" data-clock="${step.id}" hidden></span></h4>
     <p>${step.text}</p>
     ${step.why ? `<button type="button" class="linkish why-toggle" data-step="${step.id}" aria-expanded="${open.has(step.id)}" aria-controls="why-${step.id}">Why?</button>
@@ -184,38 +196,13 @@ $('#steps').addEventListener('click', event => {
   }
 });
 
-// --- Change feedback: highlight what changed, and a summary when the recipe is off-screen -------------------
+// --- Change feedback: briefly highlight the amounts that changed --------------------------------------
 
-let recipeVisible = true;
-new IntersectionObserver(([entry]) => { recipeVisible = entry.isIntersecting; }).observe($('#formula'));
-
-let toastTimer;
-const pending = new Set();
 function changed(before, after) {
   if (toQuery(before.settings) === toQuery(after.settings)) return;
   const kinds = ['flour', 'water', 'salt', 'yeast'].filter(k => grams(before.ingredients[k]) !== grams(after.ingredients[k]));
   for (const kind of kinds) for (const tr of document.querySelectorAll(`#formula tr[data-kind="${kind}"]`)) tr.classList.add('is-changed');
-  if (recipeVisible) return;
-  kinds.forEach(k => pending.add(k));
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    const shown = ['flour', 'yeast', 'water', 'salt'].filter(k => pending.has(k)).slice(0, 2);
-    pending.clear();
-    const what = shown.map(k => `${amount(current.ingredients[k], k, units).split(' · ')[0]} ${k}`).join(' · ') || 'Method updated';
-    const toast = $('#toast');
-    toast.innerHTML = `<span>${esc(what)}</span><a href="#recipe">View recipe</a>`;
-    toast.classList.add('is-on');
-    clearTimeout(toast.hideTimer);
-    toast.hideTimer = setTimeout(hideToast, 5000);
-  }, 350);
 }
-function hideToast() {
-  const toast = $('#toast');
-  if (toast.matches(':focus-within, :hover')) { toast.hideTimer = setTimeout(hideToast, 2000); return; }
-  toast.classList.remove('is-on');
-  setTimeout(() => { if (!toast.classList.contains('is-on')) toast.textContent = ''; }, 300);
-}
-$('#toast').addEventListener('click', event => { if (event.target.closest('a')) { $('#toast').classList.remove('is-on'); $('#toast').textContent = ''; } });
 
 // --- "Ready by" planner -------------------------------------------------------------------------
 
@@ -236,9 +223,12 @@ function renderPlan() {
   $('#ready-clear').hidden = !target;
   const clocks = document.querySelectorAll('[data-clock]');
   const hint = $('#ready-hint');
+  const planSummary = $('#plan-summary');
   if (!target) {
     clocks.forEach(c => { c.hidden = true; c.textContent = ''; });
-    hint.textContent = 'When you want the first pizza in the oven. Each step then shows its time.';
+    hint.textContent = 'Pick a time and every step shows when to do it.';
+    planSummary.textContent = '';
+    planSummary.hidden = true;
     return;
   }
   const plan = timeline(steps);
@@ -265,6 +255,8 @@ function renderPlan() {
   hint.textContent = start < now
     ? `That’s too soon: this recipe takes ${approx(totalMinutes(steps))}. Starting now, the first pizza goes in about ${clock(round5(new Date(now.getTime() + totalMinutes(steps) * 60000)))}.`
     : summary.sort((a, b) => a[0] - b[0]).map(([, text]) => text).join(' · ');
+  planSummary.textContent = hint.textContent;
+  planSummary.hidden = false;
 }
 
 readyInput.addEventListener('change', () => {
@@ -318,6 +310,16 @@ form.addEventListener('input', event => {
 });
 form.addEventListener('change', event => { if (event.target.id === 'count') { $('#count').value = readForm().count; render({ fromUser: true }); } });
 form.addEventListener('submit', event => event.preventDefault());
+// Tapping a style or an oven card moves on to the next step (also when it was already chosen). The
+// keyboard doesn't: arrow keys move between the options, so nobody is carried past a choice they're making.
+form.addEventListener('click', event => {
+  const card = event.target.closest('.card');
+  if (!card || event.target.matches('input') || event.detail === 0) return;
+  const name = card.querySelector('input').name;
+  if (name !== 'style' && name !== 'oven') return;
+  const from = screen;
+  setTimeout(() => { if (screen === from) go(SCREENS[SCREENS.indexOf(from) + 1]); }, 260);
+});
 const step = delta => { $('#count').value = normaliseSettings({ ...readForm(), count: readForm().count + delta }).count; render({ fromUser: true }); };
 $('#count-down').addEventListener('click', () => step(-1));
 $('#count-up').addEventListener('click', () => step(1));
@@ -397,9 +399,9 @@ $('#saved').addEventListener('click', event => {
     const item = list[Number(load.dataset.load)];
     writeForm(item.settings);
     render();
+    $('#saved-sheet').close();
+    go('recipe');
     status(`Loaded “${item.name}”.`);
-    $('#recipe').scrollIntoView({ block: 'start' });
-    $('#recipe').focus({ preventScroll: true });
   }
   if (del) {
     const [removed] = list.splice(Number(del.dataset.delete), 1);
@@ -407,7 +409,7 @@ $('#saved').addEventListener('click', event => {
     renderSaved();
     renderRecipeNote();
     savedStatus(`Deleted “${removed.name}”.`);
-    $('#saved-title').parentElement.focus({ preventScroll: true });
+    $('#save-name').focus();
   }
 });
 
@@ -423,8 +425,8 @@ const timerLabel = () => store.getRaw('timerLabel') || '';
 function showRunning(running) {
   $('#timer-stop').hidden = !running;
   $('#timer-pill').hidden = !running;
-  $('#tab-timer-time').hidden = !running;
-  $('#tab-timer-word').className = running ? 'vh' : '';
+  $('#top-timer-time').hidden = !running;
+  $('#open-timer-label').className = running ? 'vh' : 'top__icon-label';
   document.documentElement.classList.toggle('timer-running', running);
 }
 
@@ -453,7 +455,7 @@ function runTimer(end) {
     const text = fmt(left);
     $('#timer-display').textContent = text;
     $('#timer-pill-time').textContent = text;
-    $('#tab-timer-time').textContent = text;
+    $('#top-timer-time').textContent = text;
     document.title = `(${text}) ${document.title.replace(/^\(\d.*?\) |^Dough ready! /, '')}`;
   };
   update();
@@ -494,7 +496,7 @@ $('#timer-form').addEventListener('submit', event => {
   startTimer(minutes);
 });
 $('#timer-stop').addEventListener('click', () => { stopTimer(); $('#timer-presets button')?.focus(); });
-$('#timer-pill').addEventListener('click', () => { stopTimer(); $('#timer').focus({ preventScroll: true }); });
+$('#timer-pill').addEventListener('click', () => openSheet('#timer-sheet'));
 
 if ('Notification' in window && Notification.permission === 'default') {
   const notify = $('#notify');
@@ -505,12 +507,6 @@ if ('Notification' in window && Notification.permission === 'default') {
     $('#timer-status').textContent = result === 'granted' ? 'You’ll get a notification when the timer ends.' : 'Notifications are off; the tab title will change instead.';
   });
 }
-
-// The floating timer sits below the header on wide screens, never over it.
-const header = $('.top');
-const placePill = () => document.documentElement.style.setProperty('--header-bottom', `${Math.max(0, header.getBoundingClientRect().bottom)}px`);
-addEventListener('scroll', placePill, { passive: true });
-addEventListener('resize', placePill);
 
 // --- Keep the screen awake while cooking (only where the browser supports it) ----------------
 
@@ -532,37 +528,147 @@ if ('wakeLock' in navigator) {
   document.addEventListener('visibilitychange', () => { if (wake.checked && !wakeLock && document.visibilityState === 'visible') request(); });
 }
 
-// --- Phone section bar: scrollspy -----------------------------------------------------------
+// --- The journey: one screen per decision, then the recipe, then cook mode ----------------------
+// Each screen has its own address (#/pizza … #/cook/3), so the browser's back button steps back
+// through it, and a shared recipe link opens straight on the recipe.
 
-const spyLinks = [...document.querySelectorAll('.tabbar a')];
-const spyTargets = spyLinks.map(a => document.getElementById(a.dataset.spy));
-let spyFrame = 0;
-function spy() {
-  spyFrame = 0;
-  const line = innerHeight * 0.35;
-  let active = null;
-  spyTargets.forEach((el, n) => { if (el.getBoundingClientRect().top <= line) active = n; });
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && spyTargets.at(-1).getBoundingClientRect().top < innerHeight) active = spyTargets.length - 1;
-  spyLinks.forEach((a, n) => { if (n === active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+const SCREENS = ['pizza', 'count', 'oven', 'when', 'recipe', 'cook'];
+const NEXT_LABEL = { pizza: 'Next: how many', count: 'Next: your oven', oven: 'Next: when to eat', when: 'See my recipe', recipe: 'Start cooking' };
+let screen = 'pizza';
+let cookIndex = 0;
+
+function parseHash() {
+  const m = location.hash.match(/^#\/([a-z]+)(?:\/(\d+))?$/);
+  if (!m || !SCREENS.includes(m[1])) return null;
+  return { name: m[1], step: m[2] ? Number(m[2]) - 1 : 0 };
 }
-addEventListener('scroll', () => { if (!spyFrame) spyFrame = requestAnimationFrame(spy); }, { passive: true });
-addEventListener('resize', spy);
 
-// --- Wide screens: timer and saved recipes join the settings column ----------------------------
-
-const wide = matchMedia('(min-width: 60rem)');
-function arrange() {
-  const side = $('#side');
-  const recipe = $('#recipe');
-  const timer = $('#timer');
-  const saved = $('#saved-section');
-  const focused = document.activeElement;
-  // The timer goes at the top of the column, so it's in view while the recipe scrolls; saved recipes at the end.
-  if (wide.matches && timer.parentElement !== side) { side.prepend(timer); side.append(saved); }
-  if (!wide.matches && timer.parentElement === side) recipe.after(timer, saved);
-  if (focused && focused !== document.activeElement && document.contains(focused)) focused.focus({ preventScroll: true });
+function go(name, step = 0) {
+  const hash = `#/${name}${name === 'cook' && step > 0 ? `/${step + 1}` : ''}`;
+  if (location.hash === hash) show(name, { step });
+  else location.hash = hash; // the hashchange listener shows it
 }
-wide.addEventListener?.('change', arrange);
+
+function setProgress() {
+  const n = SCREENS.indexOf(screen);
+  const within = screen === 'cook' && steps.length ? (cookIndex + 1) / steps.length : 0;
+  $('#progress-fill').style.width = `${Math.min(1, (n + within) / (SCREENS.length - 1)) * 100}%`;
+}
+
+function updateNav() {
+  const back = $('#back');
+  const next = $('#next');
+  back.hidden = screen === 'pizza';
+  if (screen === 'cook') {
+    back.textContent = cookIndex === 0 ? 'Back to recipe' : 'Previous step';
+    next.textContent = cookIndex >= steps.length - 1 ? 'Done' : 'Next step';
+  } else {
+    back.textContent = 'Back';
+    next.textContent = NEXT_LABEL[screen];
+  }
+}
+
+function show(name, { step = 0, focus = true } = {}) {
+  const changedScreen = name !== screen;
+  screen = name;
+  document.body.dataset.screen = name;
+  for (const el of document.querySelectorAll('.screen')) el.hidden = el.dataset.screen !== name;
+  const n = SCREENS.indexOf(name);
+  document.querySelectorAll('.progress a').forEach((a, i) => {
+    a.classList.toggle('is-done', i < n);
+    if (i === n) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+  });
+  $('#ticket').hidden = name === 'pizza';
+  if (name === 'cook') { cookIndex = step; renderCook(); }
+  setProgress();
+  updateNav();
+  if (focus) {
+    const target = name === 'cook' ? $('#steps .is-current') || $('#screen-cook') : $(`#screen-${name}`);
+    target.focus({ preventScroll: true });
+    if (changedScreen || name === 'cook') scrollTo({ top: 0, behavior: 'auto' });
+  }
+}
+
+function renderCook() {
+  cookIndex = Math.min(Math.max(0, cookIndex), steps.length - 1);
+  [...$('#steps').children].forEach((li, i) => {
+    li.classList.toggle('is-current', i === cookIndex);
+    li.classList.toggle('is-past', i < cookIndex);
+    li.tabIndex = -1;
+  });
+  $('#cook-count').textContent = `Step ${cookIndex + 1} of ${steps.length}`;
+  $('#cook-dots').innerHTML = steps.map((_, i) => `<span class="${i < cookIndex ? 'is-done' : i === cookIndex ? 'is-current' : ''}"></span>`).join('');
+  setProgress();
+  updateNav();
+}
+
+$('#next').addEventListener('click', () => {
+  if (screen === 'cook') {
+    if (cookIndex < steps.length - 1) go('cook', cookIndex + 1);
+    else { go('recipe'); status('Buon appetito! Save the recipe to make it again.'); }
+    return;
+  }
+  const next = SCREENS[SCREENS.indexOf(screen) + 1];
+  // Cooking with floury hands: keep the screen on, where the browser can.
+  if (next === 'cook' && !$('#wake-field').hidden && !$('#wake').checked) {
+    $('#wake').checked = true;
+    $('#wake').dispatchEvent(new Event('change'));
+  }
+  go(next);
+});
+$('#back').addEventListener('click', () => {
+  if (screen === 'cook' && cookIndex > 0) return go('cook', cookIndex - 1);
+  go(SCREENS[SCREENS.indexOf(screen) - 1]);
+});
+
+// "Show all steps" lists the whole method at once, for reading ahead.
+$('#cook-all').addEventListener('click', () => {
+  const all = $('#cook-all').getAttribute('aria-pressed') !== 'true';
+  $('#cook-all').setAttribute('aria-pressed', String(all));
+  $('#cook-all').textContent = all ? 'One step at a time' : 'Show all steps';
+  $('#steps').classList.toggle('is-all', all);
+});
+
+// Swipe between steps in cook mode.
+let touchX = null;
+$('#steps').addEventListener('touchstart', event => { touchX = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
+$('#steps').addEventListener('touchend', event => {
+  if (touchX === null || $('#steps').classList.contains('is-all')) return;
+  const dx = event.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) < 60) return;
+  if (dx < 0 && cookIndex < steps.length - 1) go('cook', cookIndex + 1);
+  if (dx > 0 && cookIndex > 0) go('cook', cookIndex - 1);
+});
+
+addEventListener('hashchange', () => {
+  const route = parseHash();
+  if (route) show(route.name, { step: route.step });
+});
+
+// A shared recipe link (settings in the address) opens on the recipe; otherwise on the first step.
+function startJourney(hasSettings) {
+  const route = parseHash();
+  if (route) return show(route.name, { step: route.step, focus: false });
+  const name = hasSettings ? 'recipe' : 'pizza';
+  history.replaceState(null, '', `${location.search}#/${name}`);
+  show(name, { focus: false });
+}
+
+// --- Timer and saved recipes open as sheets from the header --------------------------------------
+
+function openSheet(id) {
+  const sheet = $(id);
+  if (!sheet.open) sheet.showModal();
+}
+for (const sheet of document.querySelectorAll('dialog.sheet')) {
+  // A tap on the dimmed backdrop closes the sheet.
+  sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
+}
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+$('#open-timer').addEventListener('click', () => openSheet('#timer-sheet'));
+$('#open-saved').addEventListener('click', () => openSheet('#saved-sheet'));
+$('#save-open').addEventListener('click', () => { openSheet('#saved-sheet'); $('#save-name').focus(); });
 
 // --- Theme: the button shows the current theme; pressed means dark ------------------------------
 
@@ -590,13 +696,11 @@ if (fromUrl) writeForm(fromUrl);
 const savedReady = store.getRaw('readyBy');
 if (savedReady && new Date(savedReady) > new Date()) readyInput.value = savedReady; else store.remove('readyBy');
 readyInput.min = localValue(new Date());
-arrange();
 syncTheme();
 migrateNotes();
 render();
 renderSaved();
-placePill();
-spy();
+startJourney(Boolean(fromUrl));
 const savedEnd = Number(store.getRaw('timerEndTime'));
 if (savedEnd) {
   if (savedEnd > Date.now()) { runTimer(savedEnd); $('#timer-status').textContent = `${timerLabel() ? `${timerLabel()}: running` : 'Running'}. It kept going while the page was closed. Ends at ${endsAt(savedEnd)}.`; }

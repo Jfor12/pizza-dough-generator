@@ -111,6 +111,8 @@ function render({ fromUser = false } = {}) {
   const { ingredients: i, percents: p } = r;
   const showGrams = units === 'imperial';
   const row = (name, kind, g, percent) => ({ name, kind, amount: amount(g, kind, units), grams: showGrams ? grams(g) : '', pct: percent == null ? '' : pct(percent) });
+  // Olive oil and sugar, only for the styles that use them.
+  const extras = (g, percent = {}) => [g.oil ? row('Olive oil', 'oil', g.oil, percent.oil) : null, g.sugar ? row('Sugar', 'sugar', g.sugar, percent.sugar) : null].filter(Boolean);
   const total = totalMinutes(steps);
 
   $('#hydration-out').value = `${s.hydration}%`;
@@ -137,12 +139,13 @@ function render({ fromUser = false } = {}) {
   let html = formulaTable([
     row('Flour', 'flour', i.flour, p.flour), row('Water', 'water', i.water, p.water),
     row('Fine sea salt', 'salt', i.salt, p.salt), row('Instant yeast', 'yeast', i.yeast, p.yeast),
+    ...extras(i, p),
   ], r.poolish ? 'Whole formula' : 'Ingredients', totals);
   if (r.poolish) {
     const { poolish: pl } = r;
     html += `<div class="split">
       ${formulaTable([row('Flour', 'flour', pl.flour), row('Water', 'water', pl.water), row('Instant yeast', 'yeast', pl.yeast)], 'Poolish, the day before')}
-      ${formulaTable([row('Flour', 'flour', pl.main.flour), row('Water', 'water', pl.main.water), row('Fine sea salt', 'salt', pl.main.salt), row('Instant yeast', 'yeast', pl.main.yeast)], 'Main dough, plus the poolish')}
+      ${formulaTable([row('Flour', 'flour', pl.main.flour), row('Water', 'water', pl.main.water), row('Fine sea salt', 'salt', pl.main.salt), row('Instant yeast', 'yeast', pl.main.yeast), ...extras(pl.main)], 'Main dough, plus the poolish')}
     </div>`;
   }
   $('#formula').innerHTML = html;
@@ -201,7 +204,7 @@ $('#steps').addEventListener('click', event => {
 
 function changed(before, after) {
   if (toQuery(before.settings) === toQuery(after.settings)) return;
-  const kinds = ['flour', 'water', 'salt', 'yeast'].filter(k => grams(before.ingredients[k]) !== grams(after.ingredients[k]));
+  const kinds = ['flour', 'water', 'salt', 'yeast', 'oil', 'sugar'].filter(k => grams(before.ingredients[k]) !== grams(after.ingredients[k]));
   for (const kind of kinds) for (const tr of document.querySelectorAll(`#formula tr[data-kind="${kind}"]`)) tr.classList.add('is-changed');
 }
 

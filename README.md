@@ -1,10 +1,25 @@
 # Pizza Dough Generator
 
-A pizza dough calculator for Neapolitan, New York, Detroit and Roman-style pizza.
-Choose a style, how many, the hydration, your oven and your schedule, and it works
-out the quantities, baker's percentages and a step-by-step method as you go.
+Pick a pizza style, how many, your oven and when you want to eat, and get the dough recipe: quantities, baker's percentages and a timed step-by-step method, with a cook mode, a dough timer and saved recipes. It covers Neapolitan, New York, Detroit and Roman-style pizza.
 
-**Try it:** https://jfor12.github.io/pizza-dough-generator/
+It is plain HTML, CSS and JavaScript with no build step and no dependencies, so GitHub Pages serves the files as they are, and everything you save stays in your browser.
+
+**Live:** [jfor12.github.io/pizza-dough-generator](https://jfor12.github.io/pizza-dough-generator/)
+
+## What it does
+
+It works as a short journey rather than one long page: pick a pizza (each style has its own
+drawing), how many, your oven and when you want to eat, then see the recipe and cook.
+
+- A progress bar across the top shows where you are, and an "order ticket" with the pizza you chose stays at the top.
+- Hydration, room temperature and the poolish are under "Fine-tune the dough" on the recipe, so beginners never need them.
+- Cook mode shows one step at a time in large text, with that step's timer as its main button (swipe or use Next and Back), and keeps the screen awake where the browser can.
+- Every step has its own address (`#/pizza` … `#/cook/3`), so the back button works, and a shared recipe link opens straight on the recipe.
+- Saved recipes, each with an optional note, and a dough timer that survives closing the tab; both open as sheets from the header.
+- Opening the plain address again starts from the last recipe's choices (a shared link always wins).
+- Printing gives the recipe and the whole method, whichever step is on screen.
+
+Everything is stored in the browser only, under keys starting with `pizza:` (the other apps on jfor12.github.io share the same storage).
 
 ## How it works
 
@@ -45,20 +60,6 @@ flowchart LR
 - **Units.** Grams, or cups, ounces and teaspoons (flour at 125 g per cup, water
   at 237 g per cup), with grams always shown alongside.
 
-It works as a short journey rather than one long page: pick a pizza (each style has its own
-drawing), how many, your oven and when you want to eat, then see the recipe and cook. A progress bar
-across the top shows where you are, and an "order ticket" with the pizza you chose stays at the top.
-Hydration, room temperature and the poolish are under "Fine-tune the dough" on the recipe, so
-beginners never need them. Cook mode shows one step at a time in large text, with that step's timer
-as its main button (swipe or use Next and Back), and keeps the screen awake where the browser can.
-Every step has its own address (`#/pizza` … `#/cook/3`), so the back button works, and a shared
-recipe link opens straight on the recipe.
-
-It also keeps saved recipes, each with an optional note, and runs a dough timer that survives closing
-the tab; both open as sheets from the header. Opening the plain address again starts from the last recipe's choices (a shared link always wins). Everything is stored in the browser only, under keys
-starting with `pizza:` (the other apps on jfor12.github.io share the same storage). Printing gives the
-recipe and the whole method, whichever step is on screen.
-
 ## Files
 
 | File | What it does |
@@ -71,26 +72,26 @@ recipe and the whole method, whichever step is on screen.
 | `tests/` | Unit tests for the maths and method |
 | `fonts/` | Fredoka (headings and numbers) and Nunito (text), self-hosted (SIL Open Font License) |
 
-No build step and no dependencies: GitHub Pages serves the files as they are.
+## Running it locally
 
-## Working on it
+The page uses ES modules, so open it through a local server rather than straight from the file:
 
 ```bash
-npm test                   # run the unit tests (Node 20+)
 python3 -m http.server     # then open http://localhost:8000
 ```
 
-GitHub runs the unit tests on every pull request and push to `main` (`.github/workflows/ci.yml`).
+## Tests
 
-The page uses ES modules, so open it through a local server rather than
-straight from the file.
+```bash
+npm test                   # unit tests for the maths and method (Node 20+)
+```
 
-## Roadmap
+GitHub runs them on every pull request and push to `main` (`.github/workflows/ci.yml`).
 
-- [x] Recipe sharing via URL
-- [ ] More pizza styles (Sicilian, focaccia)
-- [ ] Sourdough starter calculator
-- [ ] Video tutorials
-- [ ] Multi-language support
-- [ ] Ingredient calculator for bulk preparation
-- [ ] Mobile app version
+## Deployment
+
+GitHub Pages serves the repository from `main` as it is; there is nothing to build.
+
+## Notes
+
+- Ideas not built yet: more styles (Sicilian, focaccia) and a sourdough starter calculator.

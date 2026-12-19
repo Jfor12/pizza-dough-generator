@@ -142,3 +142,30 @@ test('Roman al taglio is Bonci style: folds, never kneading, and a hot bake from
   }
   assert.match(computeRecipe({ style: 'roman' }).flourType, /strong bread flour/);
 });
+
+test('oil and sugar: only in the styles that use them, counted in the total and named in the method', () => {
+  const plain = computeRecipe({ style: 'neapolitan', count: 2 });
+  assert.equal(plain.ingredients.oil, 0);
+  assert.equal(plain.ingredients.sugar, 0);
+  assert.doesNotMatch(method(plain, 'metric').filter(s => s.id === 'measure' || s.id === 'mix').map(s => s.text).join(' '), /olive oil|sugar/);
+
+  for (const [style, oil, sugar] of [['ny', 2.5, 1.5], ['detroit', 2, 0], ['roman', 3, 0]]) {
+    const r = computeRecipe({ style, count: 2 });
+    const i = r.ingredients;
+    near(i.oil, i.flour * oil / 100, 1e-9);
+    near(i.sugar, i.flour * sugar / 100, 1e-9);
+    assert.equal(r.percents.oil, oil);
+    near(r.total, i.flour + i.water + i.salt + i.yeast + i.oil + i.sugar, 1e-9);
+    const steps = method(r, 'metric');
+    const measure = steps.find(s => s.id === 'measure').text;
+    assert.ok(measure.includes(`<strong>${amount(i.oil, 'oil', 'metric')}</strong> of olive oil`), style);
+    assert.equal(/of sugar/.test(measure), sugar > 0, style);
+    assert.match(steps.find(s => s.id === 'mix').text, /the olive oil/);
+  }
+  const roman = computeRecipe({ style: 'roman', count: 2 });
+  near(roman.ingredients.oil, 21.6);
+  const withPoolish = computeRecipe({ style: 'ny', count: 2, time: 'overnight', poolish: true });
+  near(withPoolish.poolish.main.oil, withPoolish.ingredients.oil, 1e-9);
+  assert.equal(amount(21.6, 'oil', 'imperial'), '1½ tbsp');
+  assert.equal(amount(5.1, 'sugar', 'imperial'), '1¼ tsp');
+});

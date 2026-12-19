@@ -63,7 +63,7 @@ export function method(recipe, units) {
   steps.push({
     id: 'measure',
     title: 'Measure the ingredients',
-    text: `${lead('Weigh everything.')} ${b(amount(m.flour, 'flour', u))} of ${flourType}, ${b(amount(m.yeast, 'yeast', u))} of instant yeast, ${b(amount(m.salt, 'salt', u))} of fine sea salt and ${b(amount(m.water, 'water', u))} of lukewarm water, around ${temp('29–35', '85–95', u)}.${poolish ? ' Have the poolish ready.' : ''}`,
+    text: `${lead('Weigh everything.')} ${b(amount(m.flour, 'flour', u))} of ${flourType}, ${b(amount(m.yeast, 'yeast', u))} of instant yeast, ${b(amount(m.salt, 'salt', u))} of fine sea salt${m.sugar ? `, ${b(amount(m.sugar, 'sugar', u))} of sugar` : ''}${m.oil ? `, ${b(amount(m.oil, 'oil', u))} of olive oil` : ''} and ${b(amount(m.water, 'water', u))} of lukewarm water, around ${temp('29–35', '85–95', u)}.${poolish ? ' Have the poolish ready.' : ''}`,
     why: 'Use a digital scale: pizza dough rewards precision. Use instant yeast, not active dry: instant dissolves directly. Water that’s too hot kills the yeast; too cold slows it down. If your tap water is heavily chlorinated, filtered water tastes better.',
     minutes: DURATIONS.measure,
   });
@@ -71,7 +71,7 @@ export function method(recipe, units) {
   steps.push({
     id: 'mix',
     title: 'Mix',
-    text: `${lead('Mix until no dry flour remains, then rest for 15–20 minutes.')} In a large bowl, whisk the flour, yeast and salt together so the salt is evenly spread. Make a well, pour in the water${poolish ? ' and the poolish' : ''}, and mix with a spoon or your hand. Cover and leave it.`,
+    text: `${lead('Mix until no dry flour remains, then rest for 15–20 minutes.')} In a large bowl, whisk the flour, yeast${m.sugar ? ', sugar' : ''} and salt together so the salt is evenly spread. Make a well, pour in the water${m.oil ? ', the olive oil' : ''}${poolish ? ' and the poolish' : ''}, and mix with a spoon or your hand. Cover and leave it.`,
     why: 'It will look shaggy and sticky, which is exactly right. The rest (an autolyse) lets the flour fully hydrate, which makes kneading much easier.',
     minutes: DURATIONS.mix,
     timer: { name: 'rest', minutes: DURATIONS.rest },

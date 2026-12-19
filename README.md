@@ -35,6 +35,7 @@ flowchart LR
 
 - **Baker's maths.** Every ingredient is a percentage of the flour weight, so the
   recipe scales cleanly from one pizza to twelve.
+- **Oil and sugar where the style uses them.** Neapolitan is flour, water, salt and yeast only. New York adds 2.5% olive oil and 1.5% sugar (tenderness, and browning in a home oven), Detroit 2% oil and Roman al taglio 3% oil, as Bonci's tray dough does.
 
   | Style | Flour per pizza | Hydration | Salt |
   |---|---|---|---|

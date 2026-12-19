@@ -2,12 +2,15 @@
 // from `computeRecipe(settings)` and rendered by app.js.
 
 // hydration: the usual value; range: the hydrations that work well for the style (marked on the slider).
+// oilPercent, sugarPercent: olive oil and sugar as a share of flour weight, for the styles that use them.
+// Neapolitan dough is flour, water, salt and yeast only. New York has a little oil for tenderness and sugar so it
+// browns in a home oven; Detroit and Roman al taglio have oil for a soft crumb and a crisp, fried base.
 export const STYLES = {
   neapolitan: { hydration: 68, range: [62, 70], flourPerPizza: 155, saltPercent: 2.8, flour: "'00' flour (or bread flour)" },
-  ny: { hydration: 62, range: [58, 65], flourPerPizza: 170, saltPercent: 2.5, flour: 'bread flour' },
-  detroit: { hydration: 72, range: [68, 75], flourPerPizza: 180, saltPercent: 2.2, flour: 'bread flour' },
+  ny: { hydration: 62, range: [58, 65], flourPerPizza: 170, saltPercent: 2.5, oilPercent: 2.5, sugarPercent: 1.5, flour: 'bread flour' },
+  detroit: { hydration: 72, range: [68, 75], flourPerPizza: 180, saltPercent: 2.2, oilPercent: 2, flour: 'bread flour' },
   // Roman al taglio, Bonci style: a very wet dough of strong flour, a long cold rise, stretched into a tray.
-  roman: { hydration: 82, range: [78, 85], flourPerPizza: 360, saltPercent: 2.5, flour: "strong bread flour (13%+ protein)" },
+  roman: { hydration: 82, range: [78, 85], flourPerPizza: 360, saltPercent: 2.5, oilPercent: 3, flour: "strong bread flour (13%+ protein)" },
 };
 
 // Instant yeast as a share of flour weight, before the room-temperature adjustment.
@@ -57,7 +60,11 @@ export function computeRecipe(rawSettings) {
   const water = flour * (s.hydration / 100);
   const salt = flour * (style.saltPercent / 100);
   const yeast = flour * (SCHEDULES[s.time].yeastPercent / 100) * yeastMultiplier;
-  const total = flour + water + salt + yeast;
+  const oilPercent = style.oilPercent || 0;
+  const sugarPercent = style.sugarPercent || 0;
+  const oil = flour * (oilPercent / 100);
+  const sugar = flour * (sugarPercent / 100);
+  const total = flour + water + salt + yeast + oil + sugar;
 
   let poolish = null;
   if (s.poolish) {
@@ -69,15 +76,15 @@ export function computeRecipe(rawSettings) {
       water: pWater,
       yeast: pYeast,
       // The final dough gets what is left, so the overall formula is unchanged.
-      main: { flour: flour - pFlour, water: water - pWater, salt, yeast: Math.max(0, yeast - pYeast) },
+      main: { flour: flour - pFlour, water: water - pWater, salt, yeast: Math.max(0, yeast - pYeast), oil, sugar },
     };
   }
 
   return {
     settings: s,
     flourType: style.flour,
-    ingredients: { flour, water, salt, yeast },
-    percents: { flour: 100, water: s.hydration, salt: style.saltPercent, yeast: (yeast / flour) * 100 },
+    ingredients: { flour, water, salt, yeast, oil, sugar }, // oil and sugar are 0 for styles without them
+    percents: { flour: 100, water: s.hydration, salt: style.saltPercent, yeast: (yeast / flour) * 100, oil: oilPercent, sugar: sugarPercent },
     total,
     perPiece: total / s.count,
     poolish,
@@ -90,7 +97,7 @@ export function computeRecipe(rawSettings) {
 
 const GRAMS_PER_OZ = 28.3495;
 const GRAMS_PER_CUP = { flour: 125, water: 237 };
-const GRAMS_PER_TSP = { salt: 6, yeast: 3.1 };
+const GRAMS_PER_TSP = { salt: 6, yeast: 3.1, oil: 4.5, sugar: 4.2 };
 
 const fraction = value => {
   const quarters = Math.round(value * 4);
@@ -111,7 +118,7 @@ export function amount(g, kind, units) {
     return `${(g / GRAMS_PER_OZ).toFixed(1)} oz · ${fraction(cups)} cup${cups > 1.1 ? 's' : ''}`;
   }
   const tsp = g / GRAMS_PER_TSP[kind];
-  return `${fraction(tsp)} tsp`;
+  return tsp >= 3 ? `${fraction(tsp / 3)} tbsp` : `${fraction(tsp)} tsp`;
 }
 
 export const temp = (c, f, units) => (units === 'imperial' ? `${f}°F (${c}°C)` : `${c}°C (${f}°F)`);

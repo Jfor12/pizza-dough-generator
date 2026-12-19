@@ -6,7 +6,8 @@ export const STYLES = {
   neapolitan: { hydration: 68, range: [62, 70], flourPerPizza: 155, saltPercent: 2.8, flour: "'00' flour (or bread flour)" },
   ny: { hydration: 62, range: [58, 65], flourPerPizza: 170, saltPercent: 2.5, flour: 'bread flour' },
   detroit: { hydration: 72, range: [68, 75], flourPerPizza: 180, saltPercent: 2.2, flour: 'bread flour' },
-  roman: { hydration: 80, range: [75, 80], flourPerPizza: 333, saltPercent: 2.5, flour: "'00' flour (or bread flour)" },
+  // Roman al taglio, Bonci style: a very wet dough of strong flour, a long cold rise, stretched into a tray.
+  roman: { hydration: 82, range: [78, 85], flourPerPizza: 360, saltPercent: 2.5, flour: "strong bread flour (13%+ protein)" },
 };
 
 // Instant yeast as a share of flour weight, before the room-temperature adjustment.
@@ -18,7 +19,7 @@ export const SCHEDULES = {
 };
 
 export const OVENS = ['home', 'pizza'];
-export const LIMITS = { count: [1, 12], hydration: [55, 80], roomTemp: [15, 30] };
+export const LIMITS = { count: [1, 12], hydration: [55, 85], roomTemp: [15, 30] };
 export const POOLISH = { flourShare: 0.3, yeastPercent: 0.1, hours: '12–16' };
 const BASE_TEMP = 22;
 

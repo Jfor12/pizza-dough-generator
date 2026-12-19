@@ -1,6 +1,6 @@
 # Pizza Dough Generator
 
-Pick a pizza style, how many, your oven and when you want to eat, and get the dough recipe: quantities, baker's percentages and a timed step-by-step method, with a cook mode, a dough timer and saved recipes. It covers Neapolitan, New York, Detroit and Roman-style pizza.
+Pick a pizza style, how many, your oven and when you want to eat, and get the dough recipe: quantities, baker's percentages and a timed step-by-step method, with a cook mode, a dough timer and saved recipes. It covers Neapolitan, New York, Detroit and Roman al taglio (Bonci style) pizza.
 
 It is plain HTML, CSS and JavaScript with no build step and no dependencies, so GitHub Pages serves the files as they are, and everything you save stays in your browser.
 
@@ -41,7 +41,7 @@ flowchart LR
   | Neapolitan | 155 g | 68% | 2.8% |
   | New York | 170 g | 62% | 2.5% |
   | Detroit | 180 g | 72% | 2.2% |
-  | Roman (40×30 cm tray) | 333 g | 80% | 2.5% |
+  | Roman al taglio, Bonci style (40×30 cm tray) | 360 g | 82% (78–85%) | 2.5% |
 
 - **Schedules.** Instant yeast is 1% of the flour for a quick same-day rise, 0.4%
   overnight and 0.2% for a 2–3 day cold ferment.

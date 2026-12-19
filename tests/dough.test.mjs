@@ -57,7 +57,8 @@ test('room temperature adjusts yeast 5% per degree, capped, and notes timing on 
 test('settings are clamped and defaulted', () => {
   assert.deepEqual(normaliseSettings({ style: 'x', count: 99, hydration: 5, oven: 'x', time: 'x', roomTemp: 50 }),
     { style: 'neapolitan', count: 12, hydration: 55, oven: 'home', time: 'quick', roomTemp: 30, poolish: false });
-  assert.equal(normaliseSettings({ style: 'roman' }).hydration, 80, 'missing hydration uses the style default');
+  assert.equal(normaliseSettings({ style: 'roman' }).hydration, 82, 'missing hydration uses the style default');
+  assert.equal(normaliseSettings({ style: 'roman', hydration: 85 }).hydration, 85, 'Roman al taglio goes up to 85%');
   assert.equal(normaliseSettings({ roomTemp: '' }).roomTemp, null);
 });
 
@@ -128,4 +129,16 @@ test('every step leads with its action and the explanation is separate', () => {
 
 test('saved recipes keep their note', () => {
   assert.equal(migrateSaved({ name: 'A', settings: { style: 'ny' }, note: 'Try 70%' }).note, 'Try 70%');
+});
+
+test('Roman al taglio is Bonci style: folds, never kneading, and a hot bake from below', () => {
+  for (const time of ['quick', 'overnight', 'long']) {
+    const steps = method(computeRecipe({ style: 'roman', time }), 'metric');
+    assert.ok(steps.some(st => st.id === 'folds'), time);
+    assert.ok(!steps.some(st => st.id === 'knead'), time);
+    const bake = steps.find(st => st.id === 'bake');
+    assert.match(bake.text, /260–280°C/);
+    assert.equal(bake.preheat, 60);
+  }
+  assert.match(computeRecipe({ style: 'roman' }).flourType, /strong bread flour/);
 });

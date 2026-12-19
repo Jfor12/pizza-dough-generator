@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pizza Dough Generator — a recipe worked out for your oven</title>
-<meta name="description" content="Work out a pizza dough recipe for Neapolitan, New York, Detroit or Roman style: quantities in grams or cups, baker's percentages, and a step-by-step method for your oven and schedule.">
+<meta name="description" content="Work out a pizza dough recipe for Neapolitan, New York, Detroit or Roman al taglio: quantities in grams or cups, baker's percentages, and a step-by-step method for your oven and schedule.">
 <meta name="author" content="Jacopo Fornesi">
 <link rel="canonical" href="https://jfor12.github.io/pizza-dough-generator/">
 <meta name="color-scheme" content="light dark">
@@ -126,7 +126,7 @@
           <label class="card"><input type="radio" name="style" value="neapolitan" checked aria-describedby="style-neapolitan-desc"><svg class="card__art" aria-hidden="true" focusable="false"><use href="#pz-neapolitan"/></svg><span class="card__name">Neapolitan</span><span class="card__desc" id="style-neapolitan-desc">Soft, light and airy, with a puffy rim.</span></label>
           <label class="card"><input type="radio" name="style" value="ny" aria-describedby="style-ny-desc"><svg class="card__art" aria-hidden="true" focusable="false"><use href="#pz-ny"/></svg><span class="card__name">New York</span><span class="card__desc" id="style-ny-desc">Big, thin and foldable, with a chewy crust.</span></label>
           <label class="card"><input type="radio" name="style" value="detroit" aria-describedby="style-detroit-desc"><svg class="card__art" aria-hidden="true" focusable="false"><use href="#pz-detroit"/></svg><span class="card__name">Detroit</span><span class="card__desc" id="style-detroit-desc">Thick and focaccia-like, baked in a pan.</span></label>
-          <label class="card"><input type="radio" name="style" value="roman" aria-describedby="style-roman-desc"><svg class="card__art" aria-hidden="true" focusable="false"><use href="#pz-roman"/></svg><span class="card__name">Roman / pinsa</span><span class="card__desc" id="style-roman-desc">Light, crisp and airy, baked in a tray.</span></label>
+          <label class="card"><input type="radio" name="style" value="roman" aria-describedby="style-roman-desc"><svg class="card__art" aria-hidden="true" focusable="false"><use href="#pz-roman"/></svg><span class="card__name">Roman al taglio</span><span class="card__desc" id="style-roman-desc">Bonci style: crisp base, open and airy, baked in a tray.</span></label>
         </div>
       </fieldset>
     </section>
@@ -206,7 +206,7 @@
             </div>
             <div class="range">
               <span class="range__band" id="hydration-band" aria-hidden="true"></span>
-              <input type="range" id="hydration" name="hydration" min="55" max="80" step="1" value="68" aria-describedby="hydration-hint">
+              <input type="range" id="hydration" name="hydration" min="55" max="85" step="1" value="68" aria-describedby="hydration-hint">
             </div>
             <p class="hint" id="hydration-hint">The usual hydration for this style.</p>
           </div>

@@ -178,7 +178,7 @@ input[type="range"] { position: relative; width: 100%; height: 2.75rem; margin: 
 .recipe { min-width: 0; overflow: hidden; outline: none; }
 .recipe__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; padding: 1.4rem clamp(1.25rem, 3vw, 2rem) 1.25rem; background: var(--tomato); color: var(--on-tomato); }
 .kicker { font: 800 .8125rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; }
-.recipe h2 { margin-top: .35rem; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem); }
+.screen .recipe h1 { margin-top: .35rem; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem); }
 .recipe__meta { margin-top: .35rem; font-size: .875rem; }
 .units { display: inline-flex; padding: .2rem; border-radius: 999px; background: rgba(0, 0, 0, .2); }
 .units button { padding: .4rem .85rem; border: 0; border-radius: 999px; background: none; color: inherit; font-size: .875rem; font-weight: 800; cursor: pointer; }
@@ -224,7 +224,7 @@ input[type="range"] { position: relative; width: 100%; height: 2.75rem; margin: 
   content: counter(step); grid-column: 1; grid-row: 1 / span 5; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
   border-radius: 50%; background: var(--basil-soft); color: var(--basil); font: 600 1rem/1 var(--display);
 }
-.steps h4 { padding-top: .35rem; font-size: 1.15rem; }
+.steps h2 { padding-top: .35rem; font-size: 1.15rem; }
 .steps p { margin-top: .3rem; max-width: 42rem; color: var(--crust-soft); }
 .steps strong { color: var(--crust); font-weight: 800; }
 .steps .lead { font-family: var(--display); font-weight: 600; font-size: 1.05em; }
@@ -369,8 +369,10 @@ textarea:focus-visible, .save input:focus-visible { outline: none; border-color:
 .screen--wide { padding-top: 1.25rem; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .eyebrow { color: var(--tomato); font: 800 .8125rem/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
-.screen h1, .screen > h2 { margin-top: .35rem; font-size: clamp(1.9rem, 1.5rem + 2vw, 2.75rem); letter-spacing: -.01em; }
-.screen > h2 label { cursor: default; }
+.screen > h1 { margin-top: .35rem; font-size: clamp(1.9rem, 1.5rem + 2vw, 2.75rem); letter-spacing: -.01em; }
+/* 19 Dec 2026: every screen has one level-one heading (they were h2 after the first step), and the method steps are h2 under it. */
+.cook__head h1 { font-size: 1.5rem; }
+.screen > h1 label { cursor: default; }
 .screen__lede { max-width: 38rem; margin-top: .6rem; color: var(--crust-soft); font-size: clamp(1.02rem, .98rem + .3vw, 1.15rem); }
 .screen__hint { margin-top: .9rem; color: var(--muted); }
 .screen .field { padding: 0; border: 0; margin-top: 1.25rem; }
@@ -438,7 +440,7 @@ textarea:focus-visible, .save input:focus-visible { outline: none; border-color:
   display: grid; padding: 1.25rem clamp(1rem, 3vw, 1.75rem) 1.5rem; border: 0; border-radius: var(--radius); background: var(--dough); box-shadow: var(--shadow);
   outline: none; animation: screen-in .25s ease-out;
 }
-.steps--cook:not(.is-all) li.is-current h4 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); }
+.steps--cook:not(.is-all) li.is-current h2 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); }
 .steps--cook:not(.is-all) li.is-current p { font-size: 1.125rem; line-height: 1.65; }
 .steps--cook:not(.is-all) li.is-current .why-toggle { display: none; }
 .steps--cook:not(.is-all) li.is-current .step__why[hidden] { display: block; }

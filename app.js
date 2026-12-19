@@ -169,15 +169,23 @@ function render({ fromUser = false } = {}) {
   if (screen === 'cook') renderCook();
 
   if (fromUser && previous) changed(previous, r);
-  const query = toQuery(s);
+  syncAddress();
+  store.set('lastRecipe', toQuery(s));
+}
+
+// 19 Dec 2026: the plain address stays plain while the questions are answered (it used to turn into a long link
+// with every setting at once). The settings go into the address on the recipe and in cook mode, where the link
+// is shared or bookmarked, and stay up to date from then on; a shared link keeps its settings throughout.
+function syncAddress() {
+  if (!location.search && screen !== 'recipe' && screen !== 'cook') return;
+  const query = toQuery(readForm());
   if (location.search.slice(1) !== query) history.replaceState(null, '', `?${query}${location.hash}`);
-  store.set('lastRecipe', query);
 }
 
 function renderSteps() {
   const open = new Set([...document.querySelectorAll('.why-toggle[aria-expanded="true"]')].map(b => b.dataset.step));
   $('#steps').innerHTML = steps.map((step, n) => `<li id="step-${step.id}" data-n="${n + 1}"${step.note ? ' class="steps__note"' : ''}>
-    <h4>${step.title}<span class="step__clock" data-clock="${step.id}" hidden></span></h4>
+    <h2>${step.title}<span class="step__clock" data-clock="${step.id}" hidden></span></h2>
     <p>${step.text}</p>
     ${step.why ? `<button type="button" class="linkish why-toggle" data-step="${step.id}" aria-expanded="${open.has(step.id)}" aria-controls="why-${step.id}">Why?</button>
     <p class="step__why" id="why-${step.id}"${open.has(step.id) ? '' : ' hidden'}>${step.why}</p>` : ''}
@@ -584,6 +592,7 @@ function show(name, { step = 0, focus = true } = {}) {
   });
   $('#ticket').hidden = name === 'pizza';
   if (name === 'cook') { cookIndex = step; renderCook(); }
+  syncAddress();
   setProgress();
   updateNav();
   if (focus) {
@@ -658,6 +667,7 @@ $('#steps').addEventListener('touchend', event => {
 addEventListener('hashchange', () => {
   const route = parseHash();
   if (route) show(route.name, { step: route.step });
+  else if (!location.hash) show('pizza'); // back to the plain address: the first question
 });
 
 // A shared recipe link (settings in the address) opens on the recipe; otherwise on the first step.
@@ -665,7 +675,7 @@ function startJourney(hasSettings) {
   const route = parseHash();
   if (route) return show(route.name, { step: route.step, focus: false });
   const name = hasSettings ? 'recipe' : 'pizza';
-  history.replaceState(null, '', `${location.search}#/${name}`);
+  if (hasSettings) history.replaceState(null, '', `${location.search}#/${name}`); // the plain address stays as typed
   show(name, { focus: false });
 }
 

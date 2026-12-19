@@ -17,6 +17,7 @@ drawing), how many, your oven and when you want to eat, then see the recipe and 
 - Every step has its own address (`#/pizza` … `#/cook/3`), so the back button works, and a shared recipe link opens straight on the recipe.
 - Saved recipes, each with an optional note, and a dough timer that survives closing the tab; both open as sheets from the header.
 - Opening the plain address again starts from the last recipe's choices (a shared link always wins).
+- The plain address stays plain while you answer the questions. The settings go into the address on the recipe and in cook mode, where the link is shared.
 - Printing gives the recipe and the whole method, whichever step is on screen.
 
 Everything is stored in the browser only, under keys starting with `pizza:` (the other apps on jfor12.github.io share the same storage).

@@ -70,7 +70,11 @@ flowchart LR
 | `styles.css` | All styles: light and dark themes, print layout |
 | `dough.js` | The recipe maths: pure functions, no DOM |
 | `method.js` | The step-by-step method for a recipe, in either unit system |
-| `app.js` | The journey (steps, progress, cook mode), reads the form, renders the recipe, saving, the timer, the planner and theme |
+| `app.js` | The journey (steps, progress, cook mode), reads the form, renders the recipe, saving and the planner |
+| `timer.js` | The dough timer: presets from the recipe, a custom time, and an end time that survives reloads |
+| `store.js` | Settings, saved recipes and the timer kept in the browser, under `pizza:` keys |
+| `ui.js` | Shared page helpers: finding an element, the status line, the timer and saved-recipe sheets |
+| `theme.js`, `wake.js` | Light and dark theme; keeping the screen awake in cook mode |
 | `tests/` | Unit tests for the maths and method |
 | `fonts/` | Fredoka (headings and numbers) and Nunito (text), self-hosted (SIL Open Font License) |
 

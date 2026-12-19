@@ -1,33 +1,19 @@
 // UI for the Pizza Dough Generator. All maths lives in dough.js and method.js;
-// this file reads the form, renders the recipe and handles saving, the timer and the planner.
+// this file reads the form, renders the recipe and handles the journey, saving and the planner.
+// 19 Dec 2026: storage (store.js), the timer (timer.js), the theme (theme.js), the wake lock (wake.js) and the
+// shared page helpers (ui.js) moved to their own files; this one was 36 KB.
 import {
   STYLES, SCHEDULES, LIMITS, computeRecipe, normaliseSettings, amount, grams,
   notesKey, legacyNotesKey, migrateSaved, toQuery, fromQuery,
 } from './dough.js';
 import { method, timeline, totalMinutes, approx, duration } from './method.js';
+import { store } from './store.js';
+import { $, status, openSheet } from './ui.js';
+import { TIMER_NAMES, renderPresets, startTimer, resumeTimer } from './timer.js';
+import { syncTheme } from './theme.js';
+import './wake.js';
 
-const $ = sel => document.querySelector(sel);
 const form = $('#settings');
-
-// localStorage can throw (private mode, blocked storage); never let that break the page.
-// Keys start with "pizza:", since every app on jfor12.github.io shares one storage area (31 Oct 2026). A value
-// saved under the old, unprefixed key is copied across the first time it's read; the old key is left as it was.
-const PREFIX = 'pizza:';
-const scoped = key => {
-  try {
-    if (localStorage.getItem(PREFIX + key) === null) {
-      const old = localStorage.getItem(key);
-      if (old !== null) localStorage.setItem(PREFIX + key, old);
-    }
-  } catch {}
-  return PREFIX + key;
-};
-const store = {
-  get(key, fallback) { try { const v = localStorage.getItem(scoped(key)); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
-  getRaw(key) { try { return localStorage.getItem(scoped(key)); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(PREFIX + key, typeof value === 'string' ? value : JSON.stringify(value)); return true; } catch { return false; } },
-  remove(key) { try { localStorage.removeItem(PREFIX + key); } catch {} },
-};
 
 const STYLE_NAMES = { neapolitan: 'Neapolitan', ny: 'New York', detroit: 'Detroit', roman: 'Roman al taglio' };
 const COUNT_HINT = {
@@ -38,7 +24,6 @@ const COUNT_HINT = {
 };
 const UNIT_WORD = { neapolitan: ['pizza', 'pizzas'], ny: ['pizza', 'pizzas'], detroit: ['Detroit pan', 'Detroit pans'], roman: ['Roman tray', 'Roman trays'] };
 const PIECE_WORD = { neapolitan: 'Each dough ball', ny: 'Each dough ball', detroit: 'Dough per pan', roman: 'Dough per tray' };
-const TIMER_NAMES = { poolish: 'Poolish', rest: 'Rest', fold: 'Stretch and fold', 'first-rise': 'First rise', 'cold-rise': 'Cold rise', proof: 'Proof', preheat: 'Preheat' };
 // Short names for the planner summary ("Mix 14:00 · Ball 16:30 · Bake 18:30").
 const PLAN_NAMES = { poolish: 'Poolish', measure: 'Mix', rise: null, proof: 'Ball', bake: 'Bake' };
 // How the schedules read on the "When" step and in the order ticket.
@@ -164,7 +149,7 @@ function render({ fromUser = false } = {}) {
   $('#count-row').innerHTML = Array.from({ length: s.count }, () => `<svg focusable="false"><use href="#pz-${s.style}"/></svg>`).join('');
 
   renderSteps();
-  renderPresets();
+  renderPresets(steps);
   renderRecipeNote();
   if (screen === 'cook') renderCook();
 
@@ -294,7 +279,6 @@ function recipeText() {
   return lines.join('\n');
 }
 
-const status = msg => { $('#status').textContent = msg; setTimeout(() => { if ($('#status').textContent === msg) $('#status').textContent = ''; }, 4000); };
 
 async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); status(done); } catch { status('Couldn’t copy automatically. Select the text and copy it instead.'); }
@@ -424,121 +408,6 @@ $('#saved').addEventListener('click', event => {
     $('#save-name').focus();
   }
 });
-
-// --- Timer (end time kept in localStorage, so it survives reloads) ------------------------
-
-let tick = null;
-const fmt = ms => {
-  const t = Math.max(0, Math.ceil(ms / 1000));
-  return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60].map(n => String(n).padStart(2, '0')).join(':');
-};
-const timerLabel = () => store.getRaw('timerLabel') || '';
-
-function showRunning(running) {
-  $('#timer-stop').hidden = !running;
-  $('#timer-pill').hidden = !running;
-  $('#top-timer-time').hidden = !running;
-  $('#open-timer-label').className = running ? 'vh' : 'top__icon-label';
-  document.documentElement.classList.toggle('timer-running', running);
-}
-
-function finishTimer(silent = false) {
-  clearInterval(tick); tick = null;
-  const label = timerLabel();
-  store.remove('timerEndTime');
-  store.remove('timerLabel');
-  $('#timer-display').textContent = '00:00:00';
-  showRunning(false);
-  document.title = document.title.replace(/^\(\d.*?\) |^Dough ready! /, '');
-  if (silent) return;
-  $('#timer-status').textContent = `Time’s up${label ? ` (${label.toLowerCase()})` : ''}: your dough is ready for the next step.`;
-  document.title = `Dough ready! ${document.title}`;
-  if ('Notification' in window && Notification.permission === 'granted') {
-    try { new Notification('Pizza Dough Generator', { body: `${label ? `${label}: ` : ''}your dough is ready for the next step.`, icon: 'favicon.svg' }); } catch {}
-  }
-}
-
-function runTimer(end) {
-  clearInterval(tick);
-  showRunning(true);
-  const update = () => {
-    const left = end - Date.now();
-    if (left <= 0) return finishTimer();
-    const text = fmt(left);
-    $('#timer-display').textContent = text;
-    $('#timer-pill-time').textContent = text;
-    $('#top-timer-time').textContent = text;
-    document.title = `(${text}) ${document.title.replace(/^\(\d.*?\) |^Dough ready! /, '')}`;
-  };
-  update();
-  tick = setInterval(update, 1000);
-}
-
-const endsAt = end => new Date(end).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-
-function startTimer(minutes, label = '') {
-  const end = Date.now() + minutes * 60000;
-  store.set('timerEndTime', String(end));
-  if (label) store.set('timerLabel', label); else store.remove('timerLabel');
-  $('#timer-status').textContent = `${label ? `${label}: running` : 'Running'}. Ends at ${endsAt(end)}.`;
-  runTimer(end);
-  status(`${label || 'Timer'} started: ${duration(minutes)}.`);
-}
-
-function stopTimer() {
-  finishTimer(true);
-  $('#timer-status').textContent = 'Timer stopped.';
-  status('Timer stopped.');
-}
-
-// One preset per timed step of the current recipe.
-function renderPresets() {
-  $('#timer-presets').innerHTML = steps.filter(st => st.timer).map(st => `<button type="button" class="button" data-timer="${st.id}">${TIMER_NAMES[st.timer.name]} <span class="presets__time">${duration(st.timer.minutes)}</span></button>`).join('');
-}
-$('#timer-presets').addEventListener('click', event => {
-  const button = event.target.closest('[data-timer]');
-  if (!button) return;
-  const st = steps.find(x => x.id === button.dataset.timer);
-  startTimer(st.timer.minutes, TIMER_NAMES[st.timer.name]);
-});
-$('#timer-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const minutes = (Number($('#timer-hours').value) || 0) * 60 + (Number($('#timer-minutes').value) || 0);
-  if (minutes < 1 || minutes > 72 * 60) { $('#timer-status').textContent = 'Choose between 1 minute and 72 hours.'; return; }
-  startTimer(minutes);
-});
-$('#timer-stop').addEventListener('click', () => { stopTimer(); $('#timer-presets button')?.focus(); });
-$('#timer-pill').addEventListener('click', () => openSheet('#timer-sheet'));
-
-if ('Notification' in window && Notification.permission === 'default') {
-  const notify = $('#notify');
-  notify.hidden = false;
-  notify.addEventListener('click', async () => {
-    const result = await Notification.requestPermission();
-    notify.hidden = true;
-    $('#timer-status').textContent = result === 'granted' ? 'You’ll get a notification when the timer ends.' : 'Notifications are off; the tab title will change instead.';
-  });
-}
-
-// --- Keep the screen awake while cooking (only where the browser supports it) ----------------
-
-let wakeLock = null;
-if ('wakeLock' in navigator) {
-  const wake = $('#wake');
-  $('#wake-field').hidden = false;
-  const request = async () => {
-    try {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } catch { wake.checked = false; status('This browser wouldn’t keep the screen awake.'); }
-  };
-  wake.addEventListener('change', async () => {
-    if (wake.checked) await request();
-    else { await wakeLock?.release(); wakeLock = null; }
-  });
-  // The browser releases the lock when the tab is hidden; take it again on return.
-  document.addEventListener('visibilitychange', () => { if (wake.checked && !wakeLock && document.visibilityState === 'visible') request(); });
-}
 
 // --- The journey: one screen per decision, then the recipe, then cook mode ----------------------
 // Each screen has its own address (#/pizza … #/cook/3), so the browser's back button steps back
@@ -679,39 +548,6 @@ function startJourney(hasSettings) {
   show(name, { focus: false });
 }
 
-// --- Timer and saved recipes open as sheets from the header --------------------------------------
-
-function openSheet(id) {
-  const sheet = $(id);
-  if (!sheet.open) sheet.showModal();
-}
-for (const sheet of document.querySelectorAll('dialog.sheet')) {
-  // A tap on the dimmed backdrop closes the sheet.
-  sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
-}
-document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
-$('#open-timer').addEventListener('click', () => openSheet('#timer-sheet'));
-$('#open-saved').addEventListener('click', () => openSheet('#saved-sheet'));
-$('#save-open').addEventListener('click', () => { openSheet('#saved-sheet'); $('#save-name').focus(); });
-
-// --- Theme: the button shows the current theme; pressed means dark ------------------------------
-
-const themeButton = $('#theme-toggle');
-const isDark = () => document.documentElement.dataset.theme === 'dark'
-  || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-const syncTheme = () => {
-  const dark = isDark();
-  themeButton.setAttribute('aria-pressed', String(dark));
-  themeButton.title = dark ? 'Dark mode is on' : 'Dark mode is off';
-};
-themeButton.addEventListener('click', () => {
-  const next = isDark() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  store.set('theme', next);
-  syncTheme();
-});
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', syncTheme);
-
 // --- Start ---------------------------------------------------------------------------------
 
 document.querySelectorAll('[data-units]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.units === units)));
@@ -728,8 +564,4 @@ migrateNotes();
 render();
 renderSaved();
 startJourney(Boolean(fromUrl));
-const savedEnd = Number(store.getRaw('timerEndTime'));
-if (savedEnd) {
-  if (savedEnd > Date.now()) { runTimer(savedEnd); $('#timer-status').textContent = `${timerLabel() ? `${timerLabel()}: running` : 'Running'}. It kept going while the page was closed. Ends at ${endsAt(savedEnd)}.`; }
-  else { finishTimer(); }
-}
+resumeTimer();

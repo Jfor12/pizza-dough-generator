@@ -517,3 +517,12 @@ body:not([data-screen="recipe"]):not([data-screen="cook"]) .reference { display:
   .range__band { forced-color-adjust: none; background: Highlight; }
   .theme, .timer-pill, .top__icon { border: 1px solid CanvasText; }
 }
+
+/* 19 Dec 2026, independent review: nothing under 14 px, and nothing to tap under 24 px.
+   The small capital labels, the step numbers and names, and the table headings were 11 to 13 px; the two
+   checkboxes were 19 px; the footer's name link was 20 px tall. */
+.optional, .kicker, .eyebrow, .ticket__kicker, .formula caption, .formula thead th, .progress__n { font-size: .875rem; }
+.progress__label { font-size: .875rem; }
+@media (max-width: 26rem) { .progress__label { font-size: .875rem; letter-spacing: -.01em; } }
+.check input { width: 1.5rem; height: 1.5rem; }
+.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }

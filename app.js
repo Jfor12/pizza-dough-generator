@@ -586,8 +586,14 @@ function show(name, { step = 0, focus = true } = {}) {
   if (focus) {
     const target = name === 'cook' ? $('#steps .is-current') || $('#screen-cook') : $(`#screen-${name}`);
     target.focus({ preventScroll: true });
-    if (changedScreen || name === 'cook') scrollTo({ top: 0, behavior: 'auto' });
+    if (changedScreen || name === 'cook') toTop();
   }
+}
+
+// Jump to the top at once. The page scrolls smoothly (styles.css), and an animated scroll to the top
+// keeps running on iPhones when you start scrolling down the new screen, so the page pulled back up.
+function toTop() {
+  try { scrollTo({ top: 0, behavior: 'instant' }); } catch { scrollTo(0, 0); } // older browsers don't know 'instant'
 }
 
 function renderCook() {
@@ -631,13 +637,17 @@ $('#cook-all').addEventListener('click', () => {
 });
 
 // Swipe between steps in cook mode.
-let touchX = null;
-$('#steps').addEventListener('touchstart', event => { touchX = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
+// Only a clearly sideways swipe counts: a scroll up or down that drifts sideways stays a scroll.
+let touchStart = null;
+$('#steps').addEventListener('touchstart', event => {
+  touchStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+}, { passive: true });
 $('#steps').addEventListener('touchend', event => {
-  if (touchX === null || $('#steps').classList.contains('is-all')) return;
-  const dx = event.changedTouches[0].clientX - touchX;
-  touchX = null;
-  if (Math.abs(dx) < 60) return;
+  if (touchStart === null || $('#steps').classList.contains('is-all')) return;
+  const dx = event.changedTouches[0].clientX - touchStart.x;
+  const dy = event.changedTouches[0].clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
   if (dx < 0 && cookIndex < steps.length - 1) go('cook', cookIndex + 1);
   if (dx > 0 && cookIndex > 0) go('cook', cookIndex - 1);
 });

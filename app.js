@@ -29,7 +29,7 @@ const store = {
   remove(key) { try { localStorage.removeItem(PREFIX + key); } catch {} },
 };
 
-const STYLE_NAMES = { neapolitan: 'Neapolitan', ny: 'New York', detroit: 'Detroit', roman: 'Roman' };
+const STYLE_NAMES = { neapolitan: 'Neapolitan', ny: 'New York', detroit: 'Detroit', roman: 'Roman al taglio' };
 const COUNT_HINT = {
   neapolitan: 'Pizzas, 25–30 cm (10–12 in) each.',
   ny: 'Pizzas, 30–35 cm (12–14 in) each.',

@@ -77,9 +77,22 @@ export function method(recipe, units) {
     timer: { name: 'rest', minutes: DURATIONS.rest },
   });
 
+  const roman = s.style === 'roman';
+  const folds = {
+    id: 'folds',
+    title: 'Build strength with stretch and folds',
+    text: `${lead('Rest for 30 minutes, then do 3–4 sets of stretch and folds, 30 minutes apart.')} With a wet hand, lift one side of the dough, stretch it up and fold it over the middle; turn the bowl a quarter and repeat on all four sides. Cover between sets. By the last set the dough should feel strong, smooth and much less sticky.`,
+    why: roman
+      ? 'Roman al taglio dough is far too wet to knead: the folds build the strength it needs to hold big bubbles, gently, over 1½–2 hours.'
+      : 'No heavy kneading needed, which suits wetter doughs: the folds build strength gently over 1½–2 hours.',
+    minutes: DURATIONS.folds,
+    timer: { name: 'fold', minutes: DURATIONS.foldGap },
+  };
+
   if (s.time === 'quick') {
     const rise = round5(DURATIONS.firstRise * riseFactor(recipe.timing));
-    steps.push({
+    if (roman) steps.push(folds);
+    else steps.push({
       id: 'knead',
       title: 'Knead',
       text: `${lead('Knead for 8–10 minutes, until smooth and elastic.')} On a lightly floured worktop, push the dough away with the heel of your hand, fold it back, turn it a quarter and repeat. Shape into a ball, put it in a lightly oiled bowl and cover.`,
@@ -90,12 +103,13 @@ export function method(recipe, units) {
       id: 'rise',
       title: 'First rise (bulk fermentation)',
       text: `${lead('Leave for 2–3 hours, until roughly doubled.')} Keep the covered bowl somewhere warm and draught-free, ideally ${warm}.${timing} Poke it with a floured finger: if the dent springs back slowly and leaves a mark, it’s ready. If it springs back at once, give it longer.`,
-      why: '',
+      why: roman ? 'This works, but Bonci-style dough is at its best after a long cold rise: choose Overnight or Long for more flavour, a lighter crumb and a crisper base.' : '',
       minutes: rise,
       timer: { name: 'first-rise', minutes: rise },
     });
   } else if (s.time === 'overnight') {
-    steps.push({
+    if (roman) steps.push(folds);
+    else steps.push({
       id: 'knead',
       title: 'Knead',
       text: `${lead('Knead for 5–7 minutes.')} Use a lightly floured surface. It can still be slightly tacky; wet hands help. Shape into a ball, put it in an oiled bowl and cover tightly so no skin forms.`,
@@ -111,14 +125,7 @@ export function method(recipe, units) {
       timer: { name: 'cold-rise', minutes: DURATIONS.coldRise },
     });
   } else {
-    steps.push({
-      id: 'folds',
-      title: 'Build strength with stretch and folds',
-      text: `${lead('Rest for 30 minutes, then do 3–4 sets of stretch and folds, 30 minutes apart.')} With a wet hand, lift one side of the dough, stretch it up and fold it over the middle; turn the bowl a quarter and repeat on all four sides. Cover between sets. By the last set the dough should feel strong, smooth and much less sticky.`,
-      why: 'No heavy kneading needed, which suits wetter doughs: the folds build strength gently over 1½–2 hours.',
-      minutes: DURATIONS.folds,
-      timer: { name: 'fold', minutes: DURATIONS.foldGap },
-    });
+    steps.push(folds);
     steps.push({
       id: 'rise',
       title: 'Long cold rise (2–3 days)',
@@ -130,17 +137,16 @@ export function method(recipe, units) {
   }
 
   const cold = s.time !== 'quick';
-  if (s.style === 'roman') {
-    const tray = size('40×30 cm', '16×12 in', u);
-    const trays = `${s.count > 1 ? `${s.count} trays` : 'the tray'}`;
+  if (roman) {
     const proof = cold ? DURATIONS.proofTray : DURATIONS.proofQuick;
+    const pieces = s.count > 1 ? `Divide into ${s.count} pieces of about ${b(amount(recipe.perPiece, 'flour', 'metric'))}` : `Keep it as one piece of about ${b(amount(recipe.perPiece, 'flour', 'metric'))}`;
     steps.push({
       id: 'proof',
-      title: 'Shape and final proof',
-      text: `${lead(cold ? `Shape into ${trays}, then proof for 2–3 hours at room temperature.` : `Shape into ${trays}, then rest for 30–60 minutes.`)} Prepare ${s.count} ${tray} tray${s.count > 1 ? 's' : ''}: dust one with semolina and oil another. Turn the dough onto the semolina, press and stretch it gently towards the edges with floured hands, then move it onto the oiled tray. Drizzle with oil and coax it into the corners with your fingertips without forcing it. ${cold
-        ? `Cover loosely and leave until the dough reaches ${target} inside: about 2 hours in a ${warmKitchen} kitchen, 3–4 in a ${coolRoom} room. It should jiggle when you shake the tray and show bubbles on top.`
-        : 'Cover loosely and rest, then dimple and stretch again to fill the tray.'}`,
-      why: `This dough is very wet and stretchy, so embrace it.${cold ? ' A probe thermometer helps you check the temperature inside the dough.' : ''}`,
+      title: 'Divide, pre-shape and proof',
+      text: `${lead(`${pieces}, then proof for ${cold ? '2–3 hours' : '30–60 minutes'}.`)} Tip the dough onto a well-floured worktop${s.count > 1 ? ' and cut it into equal pieces with a scraper' : ''}. Fold each side into the middle like a letter, then roll it up into a loose, plump loaf. Set ${s.count > 1 ? 'each one' : 'it'} seam-side down in a lightly oiled container or tray, about the size of a shoebox, and cover. ${cold
+        ? `Leave until doubled, full of bubbles and at ${target} inside: about 2 hours in a ${warmKitchen} kitchen, 3 in a ${coolRoom} room.`
+        : 'Rest until puffy and bubbly.'}`,
+      why: `The pieces are stretched into the tray only at the last minute, so the bubbles built during the rise end up in the crust.${cold ? ' A probe thermometer helps you check the temperature inside the dough: cold dough bakes dense.' : ''}`,
       minutes: DURATIONS.shapeTray + proof,
       timer: { name: 'proof', minutes: proof },
     });
@@ -198,9 +204,11 @@ function bake(s, u) {
   }
   if (s.style === 'roman') {
     return {
-      title: 'Bake',
-      text: `${lead(`Bake at ${temp(245, 475, u)} (gas 9): 10–12 minutes low, then 10–12 minutes high.`)} Heat the oven. Dimple the dough with your fingertips and drizzle with olive oil. Spread tomato sauce, leaving a small border, and bake on the bottom shelf until the base sets. Add torn mozzarella, move to the top shelf and bake until golden and crisp at the edges. Rest for 2–3 minutes before slicing.`,
-      why: '',
+      title: 'Stretch into the tray and bake',
+      text: `${lead(`Bake at ${temp('260–280', '500–540', u)} (gas 10): about 10 minutes on the oven floor, then 5–8 minutes higher up.`)} Heat the oven as hot as it goes, with a stone or steel on the bottom shelf if you have one. Oil ${s.count > 1 ? `${s.count}` : "a"} ${size("40×30 cm", "16×12 in", u)} tray${s.count > 1 ? "s" : ""} well. Dust the top of each piece of dough generously with semolina or rice flour, turn it out floured side down, and press it out with straight fingertips from the middle towards the edges, keeping the bubbles. Lift it over your forearms into the tray and stretch it gently into the corners. Drizzle with olive oil and spread a thin layer of seasoned tomato (or leave it bianca). Bake on the floor of the oven, or on the stone, until the base is golden and crisp, then add mozzarella and move it to the top shelf until it melts. Cut it into rectangles with scissors and add fresh toppings, such as mortadella, burrata or rocket, after the bake.`,
+      why: 'Bonci bakes his trays in very hot deck ovens: strong heat from below sets the crisp base before the top dries out.',
+      preheat: DURATIONS.preheat,
+      timer: { name: 'preheat', minutes: DURATIONS.preheat },
     };
   }
   if (s.style === 'detroit') {

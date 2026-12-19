@@ -122,28 +122,6 @@ output, .timer, .formula .num { font-variant-numeric: tabular-nums; }
 .optional { margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: var(--dough-deep); color: var(--muted); font: 700 .8125rem/1.4 var(--body); letter-spacing: .02em; }
 .hint { clear: both; margin-top: .55rem; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 output { padding: .15rem .6rem; border-radius: 999px; background: var(--tomato-soft); color: var(--crust); font: 600 .95rem/1.4 var(--display); }
-
-/* Style: four rounded tiles. Oven and schedule: pill toggles. */
-.options { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.option { position: relative; display: flex; flex-direction: column; padding: .75rem .85rem; border: 2px solid var(--rule); border-radius: var(--radius-sm); background: var(--dough); cursor: pointer; transition: border-color .15s, background-color .15s; }
-.option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.option__name { display: block; padding-right: 1rem; font: 600 1rem/1.25 var(--display); }
-.option__desc { display: block; margin-top: .2rem; color: var(--muted); font-size: .825rem; line-height: 1.4; }
-.option:hover { border-color: var(--rule-strong); }
-.option:has(input:checked) { border-color: var(--tomato); background: var(--tomato-soft); }
-.option:has(input:checked) .option__desc { color: var(--crust-soft); }
-.option:has(input:checked)::after { content: "✓"; position: absolute; top: .5rem; right: .65rem; color: var(--tomato); font: 700 .85rem/1 var(--display); }
-.option:has(input:focus-visible) { outline: 3px solid var(--tomato); outline-offset: 2px; }
-
-.options--2, .options--3 { display: flex; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--dough-deep); }
-.options--2 .option, .options--3 .option { flex: 1; align-items: center; justify-content: center; min-height: 2.75rem; padding: .45rem .5rem; border: 0; border-radius: 999px; background: transparent; text-align: center; }
-.options--2 .option__name, .options--3 .option__name { padding-right: 0; }
-.options--2 .option__desc, .options--3 .option__desc { margin-top: 0; font-size: .8125rem; }
-.options--2 .option:has(input:checked), .options--3 .option:has(input:checked) { background: var(--tomato); color: var(--on-tomato); box-shadow: 0 2px 6px rgba(192, 51, 27, .25); }
-.options--2 .option:has(input:checked) .option__desc, .options--3 .option:has(input:checked) .option__desc { color: var(--on-tomato); }
-.options--2 .option:has(input:checked)::after, .options--3 .option:has(input:checked)::after { content: none; }
-@media (max-width: 22rem) { .options { grid-template-columns: 1fr; } }
-
 .stepper { display: inline-grid; grid-template-columns: 2.75rem 3.75rem 2.75rem; align-items: center; padding: .2rem; border-radius: 999px; background: var(--dough-deep); }
 .stepper button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--dough); box-shadow: 0 1px 3px rgba(58, 36, 22, .15); font: 600 1.35rem/1 var(--display); cursor: pointer; }
 .stepper button:hover:not(:disabled) { background: var(--tomato); color: var(--on-tomato); }
@@ -207,7 +185,6 @@ input[type="range"] { position: relative; width: 100%; height: 2.75rem; margin: 
 
 .recipe__note { margin-top: 1rem; padding: .85rem 1rem; border-radius: var(--radius-sm); background: var(--dough-deep); color: var(--crust-soft); white-space: pre-line; }
 .recipe__note strong { display: block; color: var(--crust); font-weight: 800; }
-.recipe__sub { font-size: 1.5rem; }
 .method-head__total { color: var(--basil); font-weight: 800; }
 .planner { margin-top: .9rem; padding: .75rem 1rem; border-radius: var(--radius-sm); background: var(--dough-deep); }
 .planner__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
@@ -510,8 +487,7 @@ body:not([data-screen="recipe"]):not([data-screen="cook"]) .reference { display:
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01s !important; } }
 
 @media (forced-colors: active) {
-  .units button[aria-pressed="true"], .options--2 .option:has(input:checked), .options--3 .option:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .option:has(input:checked) { outline: 2px solid Highlight; }
+  .units button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .n, .steps li::before { forced-color-adjust: none; border: 1px solid CanvasText; }
   .progress a[aria-current="step"] .progress__n, .card:has(input:checked) { forced-color-adjust: none; outline: 2px solid Highlight; }
   .range__band { forced-color-adjust: none; background: Highlight; }

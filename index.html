@@ -132,7 +132,7 @@
     </section>
 
     <section class="screen" id="screen-count" data-screen="count" aria-labelledby="count-title" tabindex="-1" hidden>
-      <h2 id="count-title"><label for="count">How many?</label></h2>
+      <h1 id="count-title"><label for="count">How many?</label></h1>
       <div class="stepper stepper--big">
         <button type="button" id="count-down" aria-label="One fewer" aria-controls="count">−</button>
         <input type="number" id="count" name="count" inputmode="numeric" min="1" max="12" value="2" aria-describedby="count-hint">
@@ -143,7 +143,7 @@
     </section>
 
     <section class="screen" id="screen-oven" data-screen="oven" aria-labelledby="oven-title" tabindex="-1" hidden>
-      <h2 id="oven-title">What will you bake it in?</h2>
+      <h1 id="oven-title">What will you bake it in?</h1>
       <fieldset class="field">
         <legend class="vh">Oven</legend>
         <div class="cards cards--2">
@@ -155,7 +155,7 @@
     </section>
 
     <section class="screen" id="screen-when" data-screen="when" aria-labelledby="when-title" tabindex="-1" hidden>
-      <h2 id="when-title">When do you want to eat?</h2>
+      <h1 id="when-title">When do you want to eat?</h1>
       <fieldset class="field">
         <legend class="vh">Schedule</legend>
         <div class="cards cards--3">
@@ -166,11 +166,11 @@
       </fieldset>
       <div class="planner">
         <div class="planner__row">
-          <label for="ready-by">Pizza in the oven at <span class="optional">optional</span></label>
+          <label for="ready-by">What time will you bake?</label>
           <input type="datetime-local" id="ready-by" aria-describedby="ready-hint">
           <button type="button" class="linkish" id="ready-clear" hidden>Clear</button>
         </div>
-        <p class="hint" id="ready-hint" aria-live="polite">Pick a time and every step shows when to do it.</p>
+        <p class="hint" id="ready-hint" aria-live="polite">Optional. Pick the time the pizza goes in the oven and every step shows when to do it.</p>
       </div>
     </section>
 
@@ -179,7 +179,7 @@
         <div class="recipe__head">
           <div>
             <p class="kicker">Your recipe</p>
-            <h2 id="recipe-title">2 Neapolitan pizzas</h2>
+            <h1 id="recipe-title">2 Neapolitan pizzas</h1>
             <p class="recipe__meta" id="recipe-meta"></p>
           </div>
           <div class="units" role="group" aria-label="Units">
@@ -235,7 +235,7 @@
 
     <section class="screen" id="screen-cook" data-screen="cook" aria-labelledby="cook-title" tabindex="-1" hidden>
       <div class="cook__head">
-        <h2 id="cook-title">Method</h2>
+        <h1 id="cook-title">Method</h1>
         <p class="cook__count" id="cook-count" aria-live="polite"></p>
       </div>
       <div class="cook__dots" id="cook-dots" aria-hidden="true"></div>

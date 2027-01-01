@@ -89,7 +89,7 @@ python3 -m http.server     # then open http://localhost:8000
 ## Tests
 
 ```bash
-npm test                   # unit tests for the maths and method (Node 20+)
+npm test                   # unit tests for the maths and method (Node 26)
 ```
 
 GitHub runs them on every pull request and push to `main` (`.github/workflows/ci.yml`).

@@ -121,7 +121,7 @@ journey('a pan pizza in a pizza oven gets a warning', async ({ page }) => {
   assert.match(await text(page, '#oven-warning'), /Detroit pizza needs a longer, gentler bake/);
   await page.locator('.progress a[data-go="oven"]').click();
   assert.match(await text(page, '#oven-hint'), /home oven is the better choice/);
-  await page.locator('input[name="oven"][value="home"]').check({ force: true });
+  await page.locator('label.card', { hasText: 'Home oven' }).click(); // the radio itself is invisible: visitors tap its card
   assert.ok(await page.locator('#oven-hint').isHidden());
 });
 
@@ -162,7 +162,7 @@ journey('recipes are saved with a note, updated, opened again and deleted', asyn
 
   await page.goto('about:blank');
   await page.goto(origin);
-  await page.locator('input[value="detroit"]').check({ force: true });
+  await page.locator('label.card', { has: page.locator('input[value="detroit"]') }).click();
   await page.getByRole('button', { name: 'Saved' }).click();
   await page.locator('.saved__load').click();
   await onScreen(page, 'recipe');

@@ -224,11 +224,13 @@ journey('a step in the method starts its own timer and explains itself', async (
 });
 
 journey('copying, sharing and printing the recipe', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.addInitScript(() => {
+  const webkit = context.browser().browserType().name() === 'webkit'; // no clipboard permission to grant: note what is copied
+  if (!webkit) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(webkit => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     window.print = () => { window.printed = true; };
-  });
+    if (webkit) Object.defineProperty(navigator, 'clipboard', { value: { writeText: async copied => { window.copied = copied; }, readText: async () => window.copied } });
+  }, webkit);
   await openRecipe(page);
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   await page.getByRole('button', { name: 'Copy', exact: true }).click();

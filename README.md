@@ -91,8 +91,9 @@ python3 -m http.server     # then open http://localhost:8000
 ```bash
 npm test                   # unit tests for the maths and method (Node 26)
 
-npm install --no-save playwright@1.63.0 && npx playwright install chromium   # once, for the next one
+npm install --no-save playwright@1.63.0 && npx playwright install chromium webkit   # once, for the next one
 npm run test:browser       # the page as a visitor uses it, on a phone and a computer size
+TEST_BROWSER=webkit npm run test:browser # the same in Safari's engine
 ```
 
 The browser tests choose a pizza, follow the recipe, cook, plan, save, share and run the timer, and fail on any script error or sideways scrolling.

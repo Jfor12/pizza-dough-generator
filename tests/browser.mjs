@@ -257,10 +257,11 @@ journey('swiping moves between steps, scrolling does not', async ({ page }) => {
   await page.goto(`${origin}/${recipe}#/cook`);
   await waitText(page, '#cook-count', /Step 1 of/);
   const swipe = (dx, dy = 0) => page.locator('#steps').evaluate((steps, [x, y]) => {
-    const at = (clientX, clientY) => new Touch({ identifier: 1, target: steps, clientX, clientY });
-    const from = at(200, 300), to = at(200 + x, 300 + y);
-    steps.dispatchEvent(new TouchEvent('touchstart', { touches: [from], changedTouches: [from] }));
-    steps.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [to] }));
+    // Plain events with the fingers attached: the test build of Safari's engine cannot construct Touch objects.
+    const send = (type, touches, changedTouches) => steps.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches, changedTouches }));
+    const from = { clientX: 200, clientY: 300 }, to = { clientX: 200 + x, clientY: 300 + y };
+    send('touchstart', [from], [from]);
+    send('touchend', [], [to]);
   }, [dx, dy]);
   await swipe(-120);
   await waitText(page, '#cook-count', /Step 2 of/);

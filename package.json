@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Pizza dough recipe calculator. Static site: no build step, no dependencies.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:browser": "node --test tests/browser.mjs"
   }
 }

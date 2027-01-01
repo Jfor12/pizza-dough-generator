@@ -75,7 +75,7 @@ flowchart LR
 | `store.js` | Settings, saved recipes and the timer kept in the browser, under `pizza:` keys |
 | `ui.js` | Shared page helpers: finding an element, the status line, the timer and saved-recipe sheets |
 | `theme.js`, `wake.js` | Light and dark theme; keeping the screen awake in cook mode |
-| `tests/` | Unit tests for the maths and method |
+| `tests/` | Unit tests for the maths and method, and browser tests of the page |
 | `fonts/` | Fredoka (headings and numbers) and Nunito (text), self-hosted (SIL Open Font License) |
 
 ## Running it locally
@@ -90,9 +90,15 @@ python3 -m http.server     # then open http://localhost:8000
 
 ```bash
 npm test                   # unit tests for the maths and method (Node 26)
+
+npm install --no-save playwright@1.63.0 && npx playwright install chromium webkit   # once, for the next one
+npm run test:browser       # the page as a visitor uses it, on a phone and a computer size
+TEST_BROWSER=webkit npm run test:browser # the same in Safari's engine
 ```
 
-GitHub runs them on every pull request and push to `main` (`.github/workflows/ci.yml`).
+The browser tests choose a pizza, follow the recipe, cook, plan, save, share and run the timer, and fail on any script error or sideways scrolling.
+
+GitHub runs them all on every pull request and push to `main` (`.github/workflows/ci.yml`).
 
 ## Deployment
 
